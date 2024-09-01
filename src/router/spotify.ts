@@ -15,8 +15,8 @@ export async function spotifyRoutes(app: FastifyInstance) {
       },
       body: new URLSearchParams({
         grant_type: 'client_credentials',
-        client_id: env.CLIENT_ID,
-        client_secret: env.CLIENT_SECRET,
+        client_id: env.SPOTIFY_CLIENT_ID,
+        client_secret: env.SPOTIFY_CLIENT_SECRET,
       }),
     })
 
@@ -31,9 +31,9 @@ export async function spotifyRoutes(app: FastifyInstance) {
 
     const queryParams = new URLSearchParams({
       response_type: 'code',
-      client_id: env.CLIENT_ID,
+      client_id: env.SPOTIFY_CLIENT_ID,
       scope,
-      redirect_uri: 'http://localhost:3333/callback',
+      redirect_uri: env.SPOTIFY_REDIRECT_URI,
       state,
     }).toString()
 
@@ -62,7 +62,7 @@ export async function spotifyRoutes(app: FastifyInstance) {
     }
 
     const authHeader = 'Basic ' +
-    Buffer.from(`${env.CLIENT_ID}:${env.CLIENT_SECRET}`)
+    Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`)
       .toString('base64')
 
     const response = await fetch('https://accounts.spotify.com/api/token', {
@@ -73,7 +73,7 @@ export async function spotifyRoutes(app: FastifyInstance) {
       },
       body: new URLSearchParams({
         code: code!,
-        redirect_uri: 'http://localhost:3333/callback',
+        redirect_uri: env.SPOTIFY_REDIRECT_URI,
         grant_type: 'authorization_code',
       }).toString(),
     })
