@@ -27,7 +27,7 @@ export async function spotifyRoutes(app: FastifyInstance) {
 
   app.get('/login', async (request, reply) => {
     const state = generateRandomString(16)
-    const scope = 'user-read-private user-read-email'
+    const scope = 'user-read-private user-read-email user-top-read'
 
     const queryParams = new URLSearchParams({
       response_type: 'code',
@@ -98,5 +98,86 @@ export async function spotifyRoutes(app: FastifyInstance) {
     } catch (error) {
       reply.status(500).send(error)
     }
+  })
+
+  app.get('me/top/tracks', async (request, reply) => {
+    const querySchema = z.object({
+      limit: z.string().nullish(),
+      offset: z.string().nullish(),
+      timeRange: z.string().nullish(),
+    })
+
+    const { limit, offset, timeRange } = querySchema.parse(request.query)
+
+    const queryParams = new URLSearchParams({
+      limit: limit ?? '10',
+      offset: offset ?? '0',
+      time_range: timeRange ?? 'medium_term',
+    }).toString()
+
+    try {
+      const response = await fetch(`https://api.spotify.com/v1/me/top/tracks?${queryParams}`, {
+        method: 'GET',
+        headers: {
+          Authorization: `${request.headers.authorization}`,
+        },
+      })
+
+      const result = await response.json()
+
+      reply.status(200).send(result)
+    } catch (error) {
+      reply.status(500).send(error)
+    }
+  })
+
+  app.get('/me/top/artists', async (request, reply) => {
+    const querySchema = z.object({
+      limit: z.string().nullish(),
+      offset: z.string().nullish(),
+      timeRange: z.string().nullish(),
+    })
+
+    const { limit, offset, timeRange } = querySchema.parse(request.query)
+
+    const queryParams = new URLSearchParams({
+      limit: limit ?? '10',
+      offset: offset ?? '0',
+      time_range: timeRange ?? 'medium_term',
+    }).toString()
+
+    try {
+      const response = await fetch(`https://api.spotify.com/v1/me/top/artists?${queryParams}`, {
+        method: 'GET',
+        headers: {
+          Authorization: `${request.headers.authorization}`,
+        },
+      })
+
+      const result = await response.json()
+
+      reply.status(200).send(result)
+    } catch (error) {
+      reply.status(500).send(error)
+    }
+  })
+
+  app.get('/artist/:artistId', async (request, reply) => {
+    const artistParamsSchema = z.object({
+      artistId: z.string(),
+    })
+
+    const { artistId } = artistParamsSchema.parse(request.params)
+
+    const response = await fetch(`https://api.spotify.com/v1/artists/${artistId}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `${request.headers.authorization}`,
+      },
+    })
+
+    const result = await response.json()
+
+    reply.status(200).send(result)
   })
 }
