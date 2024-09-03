@@ -1,0 +1,36 @@
+import { FastifyReply, FastifyRequest } from 'fastify'
+import { z } from 'zod'
+
+export async function getTopTracks(
+  request: FastifyRequest,
+  reply: FastifyReply,
+) {
+  const querySchema = z.object({
+    limit: z.string().nullish(),
+    offset: z.string().nullish(),
+    timeRange: z.string().nullish(),
+  })
+
+  const { limit, offset, timeRange } = querySchema.parse(request.query)
+
+  const queryParams = new URLSearchParams({
+    limit: limit ?? '10',
+    offset: offset ?? '0',
+    time_range: timeRange ?? 'medium_term',
+  }).toString()
+
+  try {
+    const response = await fetch(`https://api.spotify.com/v1/me/top/tracks?${queryParams}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `${request.headers.authorization}`,
+      },
+    })
+
+    const result = await response.json()
+
+    reply.status(200).send(result)
+  } catch (error) {
+    reply.status(500).send(error)
+  }
+}

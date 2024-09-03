@@ -1,12 +1,12 @@
 import fastifyCors from '@fastify/cors'
 import fastify from 'fastify'
 
-import { spotifyRoutes } from './router/spotify'
+import { authRoutes } from './controller/auth/route'
+import { topRoutes } from './controller/top/routes'
 
 export const app = fastify()
 
 app.register(fastifyCors)
 
-app.register(spotifyRoutes, {
-  prefix: '/',
-})
+app.register(authRoutes)
+app.register(topRoutes)
