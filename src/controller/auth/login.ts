@@ -1,8 +1,8 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 
-import { env } from '../../env'
+import { env } from '@/env'
 
-const generateRandomString = length =>
+const generateRandomString = (length: number) =>
   [...Array(length)].map(() => (~~(Math.random() * 36)).toString(36)).join('')
 
 export async function login(

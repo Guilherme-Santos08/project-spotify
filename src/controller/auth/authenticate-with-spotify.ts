@@ -1,7 +1,7 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
-import { env } from '../../env'
+import { env } from '@/env'
 
 export async function authenticateWithSpotify(
   request: FastifyRequest,

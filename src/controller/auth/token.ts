@@ -1,6 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 
-import { env } from '../../env'
+import { env } from '@/env'
 
 export async function token(
   _request: FastifyRequest,
