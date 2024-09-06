@@ -1,6 +1,9 @@
+import { and, eq } from 'drizzle-orm'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
+import { db } from '@/db'
+import { account as accountSchema, user as userSchema } from '@/db/schema'
 import { env } from '@/env'
 
 export async function authenticateWithSpotify(
@@ -28,7 +31,7 @@ export async function authenticateWithSpotify(
     Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`)
       .toString('base64')
 
-  const response = await fetch('https://accounts.spotify.com/api/token', {
+  const spotifyAccessTokenResponse = await fetch('https://accounts.spotify.com/api/token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -41,7 +44,79 @@ export async function authenticateWithSpotify(
     }).toString(),
   })
 
-  const result = await response.json()
+  const spotifyAccessTokenData = await spotifyAccessTokenResponse.json()
 
-  return reply.status(200).send(result)
+  const { access_token: spotifyAccessToken, scope } = z
+    .object({
+      access_token: z.string(),
+      token_type: z.literal('Bearer'),
+      scope: z.string(),
+      refresh_token: z.string(),
+      expires_in: z.number(),
+    })
+    .parse(spotifyAccessTokenData)
+
+  const spotifyUser = await fetch('https://api.spotify.com/v1/me', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${spotifyAccessToken}`,
+    },
+  })
+
+  const spotifyUserData = await spotifyUser.json()
+
+  const {
+    id: spotifyId,
+    display_name: displayName,
+    email,
+    images,
+  } = z.object({
+    id: z.string(),
+    display_name: z.string(),
+    email: z.string(),
+    images: z.array(z.object({
+      url: z.string(),
+    })),
+  }).parse(spotifyUserData)
+
+  let user = await db.query.user.findFirst({
+    where: eq(userSchema.email, email),
+  })
+
+  if (!user) {
+    const insertResult = await db.insert(userSchema).values({
+      email,
+      name: displayName,
+      avatarUrl: images[1].url,
+    }).returning()
+    user = insertResult[0]
+  }
+
+  let account = await db.query.account.findFirst({
+    where: and(
+      eq(accountSchema.provider, 'GITHUB'),
+      eq(accountSchema.userId, user.id),
+    ),
+  })
+
+  if (!account) {
+    const insertResult = await db.insert(accountSchema).values({
+      provider: 'GITHUB',
+      providerAccountId: spotifyId,
+      userId: user.id,
+      scope,
+    }).returning()
+    account = insertResult[0]
+  }
+
+  const token = await reply.jwtSign(
+    { sub: user.id },
+    {
+      sign: {
+        expiresIn: '1d',
+      },
+    },
+  )
+
+  return reply.status(201).send({ token })
 }
