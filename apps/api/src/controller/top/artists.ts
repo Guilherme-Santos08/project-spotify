@@ -20,12 +20,15 @@ export async function getTopArtists(
   }).toString()
 
   try {
-    const response = await fetch(`https://api.spotify.com/v1/me/top/artists?${queryParams}`, {
-      method: 'GET',
-      headers: {
-        Authorization: `${request.headers.authorization}`,
+    const response = await fetch(
+      `https://api.spotify.com/v1/me/top/artists?${queryParams}`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `${request.headers.authorization}`,
+        },
       },
-    })
+    )
 
     const result = await response.json()
 

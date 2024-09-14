@@ -2,10 +2,7 @@ import { FastifyReply, FastifyRequest } from 'fastify'
 
 import { env } from '@/env'
 
-export async function token(
-  _request: FastifyRequest,
-  reply: FastifyReply,
-) {
+export async function token(_request: FastifyRequest, reply: FastifyReply) {
   const response = await fetch('https://accounts.spotify.com/api/token', {
     method: 'POST',
     headers: {

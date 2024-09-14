@@ -5,10 +5,7 @@ import { env } from '@/env'
 const generateRandomString = (length: number) =>
   [...Array(length)].map(() => (~~(Math.random() * 36)).toString(36)).join('')
 
-export async function login(
-  request: FastifyRequest,
-  reply: FastifyReply,
-) {
+export async function login(request: FastifyRequest, reply: FastifyReply) {
   const state = generateRandomString(16)
   const scope = 'user-read-private user-read-email user-top-read'
 

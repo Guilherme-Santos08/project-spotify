@@ -1,9 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 
-export async function getProfile(
-  request: FastifyRequest,
-  reply: FastifyReply,
-) {
+export async function getProfile(request: FastifyRequest, reply: FastifyReply) {
   const response = await fetch('https://api.spotify.com/v1/me', {
     method: 'GET',
     headers: {

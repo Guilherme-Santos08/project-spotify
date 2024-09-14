@@ -27,22 +27,27 @@ export async function authenticateWithSpotify(
     )
   }
 
-  const authHeader = 'Basic ' +
-    Buffer.from(`${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`)
-      .toString('base64')
+  const authHeader =
+    'Basic ' +
+    Buffer.from(
+      `${env.SPOTIFY_CLIENT_ID}:${env.SPOTIFY_CLIENT_SECRET}`,
+    ).toString('base64')
 
-  const spotifyAccessTokenResponse = await fetch('https://accounts.spotify.com/api/token', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: authHeader,
+  const spotifyAccessTokenResponse = await fetch(
+    'https://accounts.spotify.com/api/token',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: authHeader,
+      },
+      body: new URLSearchParams({
+        code: code!,
+        redirect_uri: env.SPOTIFY_REDIRECT_URI,
+        grant_type: 'authorization_code',
+      }).toString(),
     },
-    body: new URLSearchParams({
-      code: code!,
-      redirect_uri: env.SPOTIFY_REDIRECT_URI,
-      grant_type: 'authorization_code',
-    }).toString(),
-  })
+  )
 
   const spotifyAccessTokenData = await spotifyAccessTokenResponse.json()
 
@@ -70,25 +75,32 @@ export async function authenticateWithSpotify(
     display_name: displayName,
     email,
     images,
-  } = z.object({
-    id: z.string(),
-    display_name: z.string(),
-    email: z.string(),
-    images: z.array(z.object({
-      url: z.string(),
-    })),
-  }).parse(spotifyUserData)
+  } = z
+    .object({
+      id: z.string(),
+      display_name: z.string(),
+      email: z.string(),
+      images: z.array(
+        z.object({
+          url: z.string(),
+        }),
+      ),
+    })
+    .parse(spotifyUserData)
 
   let user = await db.query.user.findFirst({
     where: eq(userSchema.email, email),
   })
 
   if (!user) {
-    const insertResult = await db.insert(userSchema).values({
-      email,
-      name: displayName,
-      avatarUrl: images[1].url,
-    }).returning()
+    const insertResult = await db
+      .insert(userSchema)
+      .values({
+        email,
+        name: displayName,
+        avatarUrl: images[1].url,
+      })
+      .returning()
     user = insertResult[0]
   }
 
@@ -100,12 +112,15 @@ export async function authenticateWithSpotify(
   })
 
   if (!account) {
-    const insertResult = await db.insert(accountSchema).values({
-      provider: 'GITHUB',
-      providerAccountId: spotifyId,
-      userId: user.id,
-      scope,
-    }).returning()
+    const insertResult = await db
+      .insert(accountSchema)
+      .values({
+        provider: 'GITHUB',
+        providerAccountId: spotifyId,
+        userId: user.id,
+        scope,
+      })
+      .returning()
     account = insertResult[0]
   }
 

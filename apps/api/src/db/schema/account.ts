@@ -7,22 +7,26 @@ export const AccountProvider = {
   GITHUB: 'GITHUB',
 } as const
 
-export const account = pgTable('accounts', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  provider: text('provider').notNull().$type<keyof typeof AccountProvider>(),
-  providerAccountId: text('provider_account_id').notNull().unique(),
-  scope: text('scope'),
-  userId: uuid('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-}, (table) => {
-  return {
-    providerProviderAccountIdUnique: uniqueIndex().on(
-      table.provider,
-      table.providerAccountId,
-    ),
-  }
-})
+export const account = pgTable(
+  'accounts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    provider: text('provider').notNull().$type<keyof typeof AccountProvider>(),
+    providerAccountId: text('provider_account_id').notNull().unique(),
+    scope: text('scope'),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (table) => {
+    return {
+      providerProviderAccountIdUnique: uniqueIndex().on(
+        table.provider,
+        table.providerAccountId,
+      ),
+    }
+  },
+)
 
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
