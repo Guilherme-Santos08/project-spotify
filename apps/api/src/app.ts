@@ -1,10 +1,10 @@
 import fastifyCors from '@fastify/cors'
 import fastifyJwt from '@fastify/jwt'
+import { env } from '@saas/env'
 import fastify from 'fastify'
 
 import { authRoutes } from './controller/auth/route'
 import { topRoutes } from './controller/top/routes'
-import { env } from './env'
 
 export const app = fastify()
 

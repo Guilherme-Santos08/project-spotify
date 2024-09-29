@@ -1,6 +1,5 @@
+import { env } from '@saas/env'
 import { FastifyReply, FastifyRequest } from 'fastify'
-
-import { env } from '@/env'
 
 const generateRandomString = (length: number) =>
   [...Array(length)].map(() => (~~(Math.random() * 36)).toString(36)).join('')

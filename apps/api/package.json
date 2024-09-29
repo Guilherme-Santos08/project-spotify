@@ -24,6 +24,7 @@
     "@saas/eslint-config": "workspace:*",
     "@saas/prettier": "workspace:*",
     "@saas/tsconfig": "workspace:*",
+    "@saas/env": "workspace:*",
     "@types/node": "^22.5.1",
     "dotenv-cli": "^7.4.1",
     "drizzle-kit": "^0.24.2",

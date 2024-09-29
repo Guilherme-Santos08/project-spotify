@@ -1,7 +1,6 @@
 import { neon } from '@neondatabase/serverless'
+import { env } from '@saas/env'
 import { drizzle } from 'drizzle-orm/neon-http'
-
-import { env } from '@/env'
 
 import * as schema from './schema'
 
