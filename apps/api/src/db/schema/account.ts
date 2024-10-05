@@ -4,7 +4,7 @@ import { pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { user } from '.'
 
 export const AccountProvider = {
-  GITHUB: 'GITHUB',
+  SPOTIFY: 'SPOTIFY',
 } as const
 
 export const account = pgTable(
@@ -14,6 +14,7 @@ export const account = pgTable(
     provider: text('provider').notNull().$type<keyof typeof AccountProvider>(),
     providerAccountId: text('provider_account_id').notNull().unique(),
     scope: text('scope'),
+    refreshToken: text('refresh_token'),
     userId: uuid('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),

@@ -19,13 +19,16 @@ export async function getTopArtists(
     time_range: timeRange ?? 'medium_term',
   }).toString()
 
+  const userId = await request.getCurrentUserId()
+  const spotifyAccesToken = await request.getSpotifyAccessToken(userId)
+
   try {
     const response = await fetch(
       `https://api.spotify.com/v1/me/top/artists?${queryParams}`,
       {
         method: 'GET',
         headers: {
-          Authorization: `${request.headers.authorization}`,
+          Authorization: `Bearer ${spotifyAccesToken}`,
         },
       },
     )
