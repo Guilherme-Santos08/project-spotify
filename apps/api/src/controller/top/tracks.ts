@@ -19,8 +19,7 @@ export async function getTopTracks(
     time_range: timeRange ?? 'medium_term',
   }).toString()
 
-  const userId = await request.getCurrentUserId()
-  const spotifyAccesToken = await request.getSpotifyAccessToken(userId)
+  const spotifyAccesToken = await request.getSpotifyAccessToken()
 
   try {
     const response = await fetch(

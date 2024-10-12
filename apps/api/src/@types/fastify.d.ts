@@ -3,6 +3,6 @@ import 'fastify'
 declare module 'fastify' {
   export interface FastifyRequest {
     getCurrentUserId(): Promise<string>
-    getSpotifyAccessToken(userId: string): Promise<string>
+    getSpotifyAccessToken(): Promise<string>
   }
 }

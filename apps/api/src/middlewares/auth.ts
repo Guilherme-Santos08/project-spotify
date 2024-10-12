@@ -19,7 +19,9 @@ export const auth = fastifyPlugin(async (app: FastifyInstance) => {
       }
     }
 
-    request.getSpotifyAccessToken = async (userId: string) => {
+    request.getSpotifyAccessToken = async () => {
+      const userId = await request.getCurrentUserId()
+
       const account = await db.query.account.findFirst({
         where: and(
           eq(accountSchema.provider, 'SPOTIFY'),
