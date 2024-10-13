@@ -12,7 +12,7 @@ export const playlist = pgTable(
     uri: text('uri'),
     description: text('description'),
     public: boolean('public'),
-    userId: uuid('user_id')
+    ownerId: uuid('owner_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
   },
@@ -25,7 +25,7 @@ export const playlist = pgTable(
 
 export const playlistRelations = relations(playlist, ({ one }) => ({
   user: one(user, {
-    fields: [playlist.userId],
+    fields: [playlist.ownerId],
     references: [user.id],
   }),
 }))

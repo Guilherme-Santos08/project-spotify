@@ -66,7 +66,7 @@ export async function createPlaylist(
         uri,
         public: playlistPublic,
         description: playlistDescription,
-        userId,
+        ownerId: userId,
       })
       .returning()
     const playlist = insertResult[0]
