@@ -51,6 +51,23 @@ export const auth = fastifyPlugin(async (app: FastifyInstance) => {
 
       return tokenData.access_token
     }
+
+    request.getCurrentSpotifyUserId = async () => {
+      const userId = await request.getCurrentUserId()
+
+      const account = await db.query.account.findFirst({
+        where: and(
+          eq(accountSchema.provider, 'SPOTIFY'),
+          eq(accountSchema.userId, userId),
+        ),
+      })
+
+      if (!account) {
+        throw new Error('Spotify account not found')
+      }
+
+      return account.providerAccountId
+    }
   })
 })
 

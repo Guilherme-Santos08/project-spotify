@@ -6,7 +6,8 @@ const generateRandomString = (length: number) =>
 
 export async function login(request: FastifyRequest, reply: FastifyReply) {
   const state = generateRandomString(16)
-  const scope = 'user-read-private user-read-email user-top-read'
+  const scope =
+    'user-read-private user-read-email user-top-read playlist-modify-public playlist-modify-private'
 
   const queryParams = new URLSearchParams({
     response_type: 'code',

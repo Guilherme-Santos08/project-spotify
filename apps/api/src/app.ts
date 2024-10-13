@@ -4,6 +4,7 @@ import { env } from '@saas/env'
 import fastify from 'fastify'
 
 import { authRoutes } from './controller/auth/route'
+import { playlistRoutes } from './controller/playlist/route'
 import { topRoutes } from './controller/top/routes'
 import { auth } from './middlewares/auth'
 
@@ -19,3 +20,4 @@ app.register(auth)
 
 app.register(authRoutes)
 app.register(topRoutes)
+app.register(playlistRoutes)
