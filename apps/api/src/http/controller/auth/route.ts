@@ -8,9 +8,9 @@ import { login } from './login'
 import { token } from './token'
 
 export async function authRoutes(app: FastifyInstance) {
-  app.get('/callback', authenticateWithSpotify)
-  app.get('/token', token)
-  app.get('/login', login)
+  app.register(authenticateWithSpotify)
+  app.register(token)
+  app.register(login)
 
   app.get('/me', { onRequest: [verifyJwt] }, getProfile)
 }
