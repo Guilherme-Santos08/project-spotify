@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify'
 
-import { verifyJwt } from '@/middlewares/verify-jwt'
+import { verifyJwt } from '@/http/middlewares/verify-jwt'
 
 import { authenticateWithSpotify } from './authenticate-with-spotify'
 import { getProfile } from './get-profile'
