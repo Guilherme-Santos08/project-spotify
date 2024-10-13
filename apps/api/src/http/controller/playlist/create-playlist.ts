@@ -1,78 +1,83 @@
-import { FastifyReply, FastifyRequest } from 'fastify'
+import { FastifyInstance } from 'fastify'
+import { ZodTypeProvider } from 'fastify-type-provider-zod'
 import z from 'zod'
 
 import { db } from '@/db'
 import { playlist as playlistSchema } from '@/db/schema'
-
-export async function createPlaylist(
-  request: FastifyRequest,
-  reply: FastifyReply,
-) {
-  const querySchema = z.object({
-    name: z.string(),
-    description: z.string(),
-    public: z.boolean(),
-  })
-
-  const {
-    name,
-    description,
-    public: isPublic,
-  } = querySchema.parse(request.body)
-
-  const userId = await request.getCurrentUserId()
-  const spotifyAccesToken = await request.getSpotifyAccessToken()
-  const spotifyUserId = await request.getCurrentSpotifyUserId()
-
-  try {
-    const response = await fetch(
-      `https://api.spotify.com/v1/users/${spotifyUserId}/playlists`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${spotifyAccesToken}`,
-        },
-        body: JSON.stringify({
-          name,
-          description,
-          public: isPublic,
+export async function createPlaylist(app: FastifyInstance) {
+  app.withTypeProvider<ZodTypeProvider>().post(
+    '/playlists',
+    {
+      schema: {
+        tags: ['Playlist'],
+        summary: 'Get playlists',
+        security: [{ bearerAuth: [] }],
+        body: z.object({
+          name: z.string(),
+          description: z.string(),
+          public: z.boolean(),
         }),
+        response: {
+          201: z.object({
+            id: z.string(),
+          }),
+        },
       },
-    )
+    },
+    async (request, reply) => {
+      const { name, description, public: isPublic } = request.body
 
-    const result = await response.json()
+      const userId = await request.getCurrentUserId()
+      const spotifyAccesToken = await request.getSpotifyAccessToken()
+      const spotifyUserId = await request.getCurrentSpotifyUserId()
 
-    const {
-      id: playlistId,
-      uri,
-      name: playlistName,
-      description: playlistDescription,
-      public: playlistPublic,
-    } = z
-      .object({
-        id: z.string(),
-        uri: z.string(),
-        name: z.string(),
-        description: z.string(),
-        public: z.boolean(),
-      })
-      .parse(result)
+      const response = await fetch(
+        `https://api.spotify.com/v1/users/${spotifyUserId}/playlists`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${spotifyAccesToken}`,
+          },
+          body: JSON.stringify({
+            name,
+            description,
+            public: isPublic,
+          }),
+        },
+      )
 
-    const insertResult = await db
-      .insert(playlistSchema)
-      .values({
-        playlistId,
-        name: playlistName,
+      const result = await response.json()
+
+      const {
+        id: playlistId,
         uri,
-        public: playlistPublic,
+        name: playlistName,
         description: playlistDescription,
-        ownerId: userId,
-      })
-      .returning()
-    const playlist = insertResult[0]
+        public: playlistPublic,
+      } = z
+        .object({
+          id: z.string(),
+          uri: z.string(),
+          name: z.string(),
+          description: z.string(),
+          public: z.boolean(),
+        })
+        .parse(result)
 
-    reply.status(200).send(playlist)
-  } catch (error) {
-    reply.status(500).send(error)
-  }
+      const insertResult = await db
+        .insert(playlistSchema)
+        .values({
+          playlistId,
+          name: playlistName,
+          uri,
+          public: playlistPublic,
+          description: playlistDescription,
+          ownerId: userId,
+        })
+        .returning()
+      const playlist = insertResult[0]
+
+      reply.status(200).send({ id: playlist.id })
+    },
+  )
 }

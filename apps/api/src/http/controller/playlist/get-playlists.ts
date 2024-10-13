@@ -1,22 +1,62 @@
 import { eq } from 'drizzle-orm'
-import { FastifyReply, FastifyRequest } from 'fastify'
+import { FastifyInstance } from 'fastify'
+import { ZodTypeProvider } from 'fastify-type-provider-zod'
+import z from 'zod'
 
 import { db } from '@/db'
-import { playlist } from '@/db/schema'
+import { playlist, user } from '@/db/schema'
 
-export async function getPlaylists(
-  request: FastifyRequest,
-  reply: FastifyReply,
-) {
-  const userId = await request.getCurrentUserId()
+export async function getPlaylists(app: FastifyInstance) {
+  app.withTypeProvider<ZodTypeProvider>().get(
+    '/playlists',
+    {
+      schema: {
+        tags: ['Playlist'],
+        summary: 'Get playlists',
+        security: [{ bearerAuth: [] }],
+        response: {
+          200: z.object({
+            playlists: z.array(
+              z.object({
+                id: z.string(),
+                name: z.string(),
+                description: z.string().nullable(),
+                public: z.boolean().nullable(),
+                uri: z.string().nullable(),
+                owner: z
+                  .object({
+                    id: z.string(),
+                    name: z.string().nullable(),
+                    email: z.string().nullable(),
+                  })
+                  .nullable(),
+              }),
+            ),
+          }),
+        },
+      },
+    },
+    async (request, reply) => {
+      const userId = await request.getCurrentUserId()
 
-  try {
-    const playlists = await db.query.playlist.findMany({
-      where: eq(playlist.ownerId, userId),
-    })
+      const result = await db
+        .select({
+          id: playlist.id,
+          name: playlist.name,
+          description: playlist.description,
+          public: playlist.public,
+          uri: playlist.uri,
+          owner: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+          },
+        })
+        .from(playlist)
+        .where(eq(playlist.ownerId, userId))
+        .leftJoin(user, eq(playlist.ownerId, user.id))
 
-    reply.status(200).send(playlists)
-  } catch (error) {
-    reply.status(500).send(error)
-  }
+      reply.status(200).send({ playlists: result })
+    },
+  )
 }
