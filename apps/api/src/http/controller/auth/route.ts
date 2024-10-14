@@ -12,5 +12,6 @@ export async function authRoutes(app: FastifyInstance) {
   app.register(token)
   app.register(login)
 
-  app.get('/me', { onRequest: [verifyJwt] }, getProfile)
+  app.addHook('preHandler', verifyJwt)
+  app.register(getProfile)
 }
