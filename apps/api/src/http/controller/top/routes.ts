@@ -8,6 +8,6 @@ import { getTopTracks } from './tracks'
 export async function topRoutes(app: FastifyInstance) {
   app.addHook('onRequest', verifyJwt)
 
-  app.get('/me/top/tracks', getTopTracks)
-  app.get('/me/top/artists', getTopArtists)
+  app.register(getTopArtists)
+  app.register(getTopTracks)
 }
