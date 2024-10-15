@@ -3,6 +3,7 @@ import { FastifyInstance } from 'fastify'
 import { verifyJwt } from '@/http/middlewares/verify-jwt'
 
 import { createPlaylist } from './create-playlist'
+import { createPersonalizedPlaylist } from './create-playlist-personalized'
 import { getPlaylists } from './get-playlists'
 
 export async function playlistRoutes(app: FastifyInstance) {
@@ -10,4 +11,5 @@ export async function playlistRoutes(app: FastifyInstance) {
 
   app.register(getPlaylists)
   app.register(createPlaylist)
+  app.register(createPersonalizedPlaylist)
 }
