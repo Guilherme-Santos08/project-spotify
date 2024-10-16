@@ -15,6 +15,7 @@ import { authRoutes } from './controller/auth/route'
 import { metricsRoutes } from './controller/metrics/route'
 import { playlistRoutes } from './controller/playlist/route'
 import { topRoutes } from './controller/top/routes'
+import { userRoutes } from './controller/user/route'
 import { auth } from './middlewares/auth'
 
 const app = fastify().withTypeProvider<ZodTypeProvider>()
@@ -58,6 +59,7 @@ app.register(authRoutes)
 app.register(topRoutes)
 app.register(playlistRoutes)
 app.register(metricsRoutes)
+app.register(userRoutes)
 
 app.listen({ port: env.SERVER_PORT }).then(() => {
   console.log('Server listening on port 3333')

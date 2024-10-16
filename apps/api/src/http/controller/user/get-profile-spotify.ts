@@ -3,7 +3,7 @@ import { ZodTypeProvider } from 'fastify-type-provider-zod'
 
 export async function getProfile(app: FastifyInstance) {
   app.withTypeProvider<ZodTypeProvider>().get(
-    '/me',
+    '/me/spotify',
     {
       schema: {
         tags: ['Spotify'],
@@ -22,7 +22,7 @@ export async function getProfile(app: FastifyInstance) {
 
       const result = await response.json()
 
-      reply.status(200).send(result)
+      reply.status(200).send({ user: result })
     },
   )
 }

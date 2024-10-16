@@ -8,13 +8,13 @@ import { db } from '@/db'
 import { account as accountSchema, user as userSchema } from '@/db/schema'
 
 export async function authenticateWithSpotify(app: FastifyInstance) {
-  app.withTypeProvider<ZodTypeProvider>().get(
-    '/callback',
+  app.withTypeProvider<ZodTypeProvider>().post(
+    '/sessions/spotify',
     {
       schema: {
         tags: ['Auth'],
         summary: 'Authenticate with Spotify',
-        querystring: z.object({
+        body: z.object({
           code: z.string().nullable(),
           state: z.string().nullable(),
         }),
@@ -26,7 +26,7 @@ export async function authenticateWithSpotify(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const { code, state } = request.query
+      const { code, state } = request.body
 
       console.log(code, state)
       // Verifique se o estado é nulo, para evitar ataques CSRF
