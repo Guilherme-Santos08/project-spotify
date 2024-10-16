@@ -38,3 +38,4 @@
   - [ ] Escolher uma plataforma de hospedagem (ex: Heroku, Vercel)
   - [ ] Configurar variáveis de ambiente para proteger credenciais
   - [ ] Compartilhar a aplicação com outros usuários para feedback
+
