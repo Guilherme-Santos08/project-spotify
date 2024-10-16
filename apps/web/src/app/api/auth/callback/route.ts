@@ -24,10 +24,9 @@ export async function GET(request: NextRequest) {
 
   const { token } = await signInWithSpotify({ code, state })
 
-  console.log('token', token)
-  ;(await cookies()).set('token', token, {
+  cookies().set('token', token, {
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24 * 7, // 7days
   })
 
   const redirectUrl = request.nextUrl.clone()
