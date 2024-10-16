@@ -13,14 +13,19 @@ export async function signInWithSpotify({
   code,
   state,
 }: SignInWithSpotifyRequest) {
-  const result = await api
-    .post('sessions/spotify', {
-      json: {
-        code,
-        state,
-      },
-    })
-    .json<SignInWithSpotifyResponse>()
+  try {
+    const result = await api
+      .post('sessions/spotify', {
+        json: {
+          code,
+          state,
+        },
+      })
+      .json<SignInWithSpotifyResponse>()
 
-  return result
+    return result
+  } catch (error) {
+    console.error(error)
+    throw new Error('Failed to sign in with Spotify')
+  }
 }

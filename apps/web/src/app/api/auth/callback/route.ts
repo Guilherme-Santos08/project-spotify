@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { signInWithSpotify } from '@/http/sign-in-with-spotify'
+
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const code = searchParams.get('code')
@@ -18,6 +20,10 @@ export async function GET(request: NextRequest) {
       { status: 400 },
     )
   }
+
+  const { token } = await signInWithSpotify({ code, state })
+
+  console.log('token', token)
 
   const redirectUrl = request.nextUrl.clone()
 
