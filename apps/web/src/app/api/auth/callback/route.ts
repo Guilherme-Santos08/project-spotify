@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { signInWithSpotify } from '@/http/sign-in-with-spotify'
@@ -24,6 +25,10 @@ export async function GET(request: NextRequest) {
   const { token } = await signInWithSpotify({ code, state })
 
   console.log('token', token)
+  ;(await cookies()).set('token', token, {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 7,
+  })
 
   const redirectUrl = request.nextUrl.clone()
 
