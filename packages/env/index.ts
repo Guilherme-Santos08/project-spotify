@@ -3,7 +3,6 @@ import { z } from 'zod'
 
 export const env = createEnv({ 
   server: {
-    SERVER_PORT: z.coerce.number().default(3333),
     DATABASE_URL: z.string().url(),
     PORT: z.coerce.number().default(3333),
 
@@ -19,7 +18,6 @@ export const env = createEnv({
   },
   runtimeEnv: {
     PORT: process.env.PORT,
-    SERVER_PORT: process.env.SERVER_PORT,
     DATABASE_URL: process.env.DATABASE_URL,
     JWT_SECRET: process.env.JWT_SECRET,
     SPOTIFY_CLIENT_ID: process.env.SPOTIFY_CLIENT_ID,

@@ -3,8 +3,9 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "pnpm env:load tsx watch src/http/server.ts",
-    "build": "pnpm env:load tsup src --out-dir build",
     "lint": "eslint src/**/*.ts --fix",
+    "build": "tsup",
+    "start": "node dist/http/server.js",
     "db:generate": "pnpm env:load drizzle-kit generate",
     "db:migrate": "pnpm env:load tsx ./src/db/migrate.ts",
     "db:studio": "pnpm env:load drizzle-kit studio",

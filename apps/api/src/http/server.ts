@@ -61,6 +61,6 @@ app.register(playlistRoutes)
 app.register(metricsRoutes)
 app.register(userRoutes)
 
-app.listen({ port: env.SERVER_PORT }).then(() => {
+app.listen({ port: env.PORT, host: '0.0.0.0' }).then(() => {
   console.log('Server listening on port 3333')
 })
