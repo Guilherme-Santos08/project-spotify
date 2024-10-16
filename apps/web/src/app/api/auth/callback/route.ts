@@ -1,7 +1,4 @@
-import { cookies } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
-
-import { signInWithSpotify } from '@/http/sign-in-with-spotify'
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
