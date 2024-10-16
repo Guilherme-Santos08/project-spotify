@@ -22,7 +22,6 @@ function getInitials(name: string): string {
 
 export async function ProfileButton() {
   const { user } = await auth()
-  console.log(user.avatarUrl)
 
   return (
     <DropdownMenu>
@@ -43,7 +42,7 @@ export async function ProfileButton() {
         <DropdownMenuItem asChild>
           <a href="/api/auth/sign-out">
             <LogOut className="mr-2 size-4" />
-            Sign Out
+            Deslogar
           </a>
         </DropdownMenuItem>
       </DropdownMenuContent>
