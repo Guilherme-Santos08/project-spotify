@@ -123,9 +123,6 @@ importers:
       cookies-next:
         specifier: ^4.2.1
         version: 4.3.0
-      dotenv-cli:
-        specifier: ^7.4.2
-        version: 7.4.2
       ky:
         specifier: ^1.7.0
         version: 1.7.2
@@ -172,6 +169,9 @@ importers:
       '@types/react-dom':
         specifier: ^18
         version: 18.3.1
+      dotenv-cli:
+        specifier: ^7.4.2
+        version: 7.4.2
       postcss:
         specifier: ^8
         version: 8.4.31
