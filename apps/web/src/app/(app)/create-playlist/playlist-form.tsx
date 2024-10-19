@@ -68,7 +68,7 @@ export function PlaylistForm() {
         {isPending ? (
           <Loader2 className="size-4 animate-spin" />
         ) : (
-          'Save project'
+          'Criar playlist'
         )}
       </Button>
     </form>

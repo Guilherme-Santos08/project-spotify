@@ -25,8 +25,8 @@ export default function SignIn() {
         <br />
         <a href="#" className="underline hover:text-gray-400">
           Termos de Serviço
-        </a>
-        e
+        </a>{' '}
+        e{' '}
         <a href="#" className="underline hover:text-gray-400">
           Política de Privacidade
         </a>

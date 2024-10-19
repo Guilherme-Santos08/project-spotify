@@ -1,24 +1,40 @@
 import { Music } from 'lucide-react'
+import Link from 'next/link'
+import React from 'react'
 
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+import { CommandMenu } from './command-menu'
 import { ProfileButton } from './profile-button'
 import { ThemeSwitcher } from './theme/theme-switcher'
-import { Separator } from './ui/separator'
 
-export async function Header() {
+export function Header() {
   return (
-    <div className="mx-auto flex max-w-[1200px] items-center justify-between px-2">
-      <div className="flex items-center gap-3">
-        {/* <Image className="size-6 dark:invert" alt="Rocketseat" /> */}
-        <Music className="size-6 -rotate-[24deg] text-border text-green-600" />
+    <header className="border-b bg-primary-foreground">
+      <div className="container mx-auto px-4 py-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Music className="size-6 -rotate-[24deg] text-border text-green-400" />
+            <h1 className="hidden text-xl font-bold sm:block">Your.Music</h1>
+          </div>
+
+          <div className="flex items-center space-x-4">
+            <CommandMenu />
+            <Link
+              className={cn(
+                buttonVariants({ variant: 'default', size: 'sm' }),
+                'h-8 bg-green-400 hover:bg-green-500',
+              )}
+              href="/create-playlist"
+            >
+              Nova playlist
+            </Link>
+            <ThemeSwitcher />
+            <ProfileButton />
+          </div>
+        </div>
       </div>
-
-      <div className="flex items-center gap-4">
-        <ThemeSwitcher />
-
-        <Separator orientation="vertical" className="h-5" />
-
-        <ProfileButton />
-      </div>
-    </div>
+    </header>
   )
 }
