@@ -1,6 +1,7 @@
 'use client'
 
 import { AlertTriangle, Loader2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -11,8 +12,13 @@ import { useFormState } from '@/hook/use-form-state'
 import { createPlaylistAction } from './actions'
 
 export function PlaylistForm() {
-  const [{ errors, message, success }, handleSubmit, isPending] =
-    useFormState(createPlaylistAction)
+  const router = useRouter()
+  const [{ errors, message, success }, handleSubmit, isPending] = useFormState(
+    createPlaylistAction,
+    () => {
+      router.push('/')
+    },
+  )
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -54,7 +60,7 @@ export function PlaylistForm() {
           id="trackCount"
           type="number"
           min={1}
-          max={15}
+          max={100}
         />
 
         {errors?.name && (

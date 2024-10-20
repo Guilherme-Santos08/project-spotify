@@ -11,7 +11,7 @@ import { ThemeSwitcher } from './theme/theme-switcher'
 
 export function Header() {
   return (
-    <header className="border-b bg-primary-foreground">
+    <header className="bg-primary-foreground">
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

@@ -16,8 +16,8 @@ export async function createPlaylist({
   await api
     .post(`playlists/personalized`, {
       json: {
-        playlistName,
-        trackCount: Number(trackCount),
+        name: playlistName,
+        count: Number(trackCount),
       },
     })
     .then((response) => response.json())

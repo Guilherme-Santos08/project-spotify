@@ -23,6 +23,7 @@ export async function getPlaylists(app: FastifyInstance) {
                 description: z.string().nullable(),
                 public: z.boolean().nullable(),
                 uri: z.string().nullable(),
+                cover: z.string().nullable(),
                 owner: z
                   .object({
                     id: z.string(),
@@ -46,6 +47,7 @@ export async function getPlaylists(app: FastifyInstance) {
           description: playlist.description,
           public: playlist.public,
           uri: playlist.uri,
+          cover: playlist.cover,
           owner: {
             id: user.id,
             name: user.name,
@@ -55,6 +57,9 @@ export async function getPlaylists(app: FastifyInstance) {
         .from(playlist)
         .where(eq(playlist.ownerId, userId))
         .leftJoin(user, eq(playlist.ownerId, user.id))
+        .orderBy(playlist.createdAt)
+
+      console.log(result)
 
       reply.status(200).send({ playlists: result })
     },

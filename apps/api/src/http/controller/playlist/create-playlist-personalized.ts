@@ -4,7 +4,7 @@ import { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { z } from 'zod'
 
 import { db } from '@/db'
-import { userTrack } from '@/db/schema'
+import { playlist as playlistSchema, userTrack } from '@/db/schema'
 
 const MAX_SEED_TRACKS = 5
 const MAX_TRACKS_PER_REQUEST = 100
@@ -18,8 +18,8 @@ export async function createPersonalizedPlaylist(app: FastifyInstance) {
         summary: "Create a personalized playlist based on user's music taste",
         security: [{ bearerAuth: [] }],
         body: z.object({
-          playlistName: z.string(),
-          trackCount: z.number().min(1).max(100).default(20),
+          name: z.string(),
+          count: z.number().min(1).max(100).default(20),
         }),
         response: {
           200: z.object({
@@ -36,7 +36,7 @@ export async function createPersonalizedPlaylist(app: FastifyInstance) {
         const userId = await request.getCurrentUserId()
         const spotifyAccessToken = await request.getSpotifyAccessToken()
         const spotifyUserId = await request.getCurrentSpotifyUserId()
-        const { playlistName, trackCount } = request.body
+        const { name, count } = request.body
 
         // 1. Fetch user's top tracks from our database
         const userTopTracks = await db
@@ -59,7 +59,7 @@ export async function createPersonalizedPlaylist(app: FastifyInstance) {
           'https://api.spotify.com/v1/recommendations',
         )
         recommendationsUrl.searchParams.append('seed_tracks', seedTracks)
-        recommendationsUrl.searchParams.append('limit', trackCount.toString())
+        recommendationsUrl.searchParams.append('limit', count.toString())
         recommendationsUrl.searchParams.append('min_popularity', '70')
 
         const recommendationsResponse = await fetch(
@@ -95,7 +95,7 @@ export async function createPersonalizedPlaylist(app: FastifyInstance) {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              name: playlistName,
+              name,
               description:
                 'Playlist personalizada baseada no seu gosto musical',
               public: false,
@@ -109,14 +109,43 @@ export async function createPersonalizedPlaylist(app: FastifyInstance) {
           )
         }
 
-        const playlist = await createPlaylistResponse.json()
+        const result = await createPlaylistResponse.json()
+
+        const {
+          id: playlistId,
+          uri,
+          name: playlistName,
+          description: playlistDescription,
+          public: playlistPublic,
+        } = z
+          .object({
+            id: z.string(),
+            uri: z.string(),
+            name: z.string(),
+            description: z.string(),
+            public: z.boolean(),
+          })
+          .parse(result)
+
+        const insertResult = await db
+          .insert(playlistSchema)
+          .values({
+            playlistId,
+            name: playlistName,
+            uri,
+            public: playlistPublic,
+            description: playlistDescription,
+            ownerId: userId,
+          })
+          .returning()
+        const playlist = insertResult[0]
 
         // 4. Add recommended tracks to the playlist in batches
         const trackUris = tracks.map((track) => track.uri)
         for (let i = 0; i < trackUris.length; i += MAX_TRACKS_PER_REQUEST) {
           const batch = trackUris.slice(i, i + MAX_TRACKS_PER_REQUEST)
           const addTracksResponse = await fetch(
-            `https://api.spotify.com/v1/playlists/${playlist.id}/tracks`,
+            `https://api.spotify.com/v1/playlists/${playlist.playlistId}/tracks`,
             {
               method: 'POST',
               headers: {
@@ -132,6 +161,27 @@ export async function createPersonalizedPlaylist(app: FastifyInstance) {
               `Failed to add tracks to playlist: ${addTracksResponse.statusText}`,
             )
           }
+        }
+
+        const getCoverResponse = await fetch(
+          `https://api.spotify.com/v1/playlists/${playlist.playlistId}/images`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${spotifyAccessToken}`,
+            },
+          },
+        )
+
+        const cover = await getCoverResponse.json()
+        const coverUrl = cover[0]?.url // Assuming you want the first image's URL
+
+        if (coverUrl) {
+          await db
+            .update(playlistSchema)
+            .set({ cover: coverUrl })
+            .where(eq(playlistSchema.id, playlist.id))
+            .execute()
         }
 
         reply.status(200).send({ playlistId: playlist.id })
